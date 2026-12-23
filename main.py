@@ -1,6 +1,7 @@
 from datetime import datetime, timezone 
 
 from fastapi import FastAPI, HTTPException  
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 import database
 
@@ -32,3 +33,7 @@ def latest_reading():
     if reading is None:
         raise HTTPException(status_code=404, detail="No readings yet")
     return reading
+
+@app.get("/")
+def dashboard():
+    return FileResponse("index.html")

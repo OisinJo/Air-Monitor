@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Air Monitor</title>
+</head>
+<body>
+  <h1>Air Monitor</h1>
+  <p>CO2: <span id="co2">--</span> ppm</p>
+  <p>Temperature: <span id="temperature">--</span> °C</p>
+  <p>Humidity: <span id="humidity">--</span> %</p>
+  <p id="status">Loading...</p>
+
+  <script>
+    async function updateReading() {
+      try {
+        const response = await fetch("/readings/latest");
+        if (!response.ok) {
+          throw new Error("Server sent " + response.status);
+        }
+        const reading = await response.json();
+
+        document.getElementById("co2").textContent = reading.co2_ppm;
+        document.getElementById("temperature").textContent = reading.temperature_c;
+        document.getElementById("humidity").textContent = reading.humidity_pct;
+
+        const time = new Date(reading.recorded_at).toLocaleTimeString();
+        document.getElementById("status").textContent = "Last reading: " + time;
+      } catch (error) {
+        document.getElementById("status").textContent = "Could not load data";
+      }
+    }
+
+    updateReading();
+    setInterval(updateReading, 5000);
+  </script>
+</body>
+</html>
