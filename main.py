@@ -2,12 +2,13 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException  
 from pydantic import BaseModel, Field
+import database
 
 
 
 app= FastAPI(title="Air Monitor")
+database.create_table()
 
-readings=[]
 
 class ReadingIn(BaseModel):                    
     co2_ppm: int = Field(ge=0, le=40000)
@@ -16,17 +17,18 @@ class ReadingIn(BaseModel):
 
 @app.get("/readings")
 def list_readings():
-    return readings
+    return database.get_all_readings()
 
 @app.post("/readings", status_code=201)        
 def create_reading(reading: ReadingIn):
     saved = reading.model_dump()
-    saved["recorded_at"]=datetime.now(timezone.utc)
-    readings.append(saved)
+    saved["recorded_at"]=datetime.now(timezone.utc).isoformat() 
+    database.save_reading(saved)
     return saved
 
 @app.get("/readings/latest")
 def latest_reading():
-    if len(readings)==0:
+    reading = database.get_latest_reading()
+    if reading is None:
         raise HTTPException(status_code=404, detail="No readings yet")
-    return readings[-1]
+    return reading
