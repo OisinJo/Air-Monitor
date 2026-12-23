@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Air Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body>
   <h1>Air Monitor</h1>
@@ -10,6 +11,9 @@
   <p>Temperature: <span id="temperature">--</span> °C</p>
   <p>Humidity: <span id="humidity">--</span> %</p>
   <p id="status">Loading...</p>
+  <div style="max-width: 800px">
+    <canvas id="co2-chart"></canvas>
+  </div>
 
   <script>
     async function updateReading() {
@@ -33,6 +37,37 @@
 
     updateReading();
     setInterval(updateReading, 5000);
+        updateReading();
+    setInterval(updateReading, 5000);
+
+    const chart = new Chart(document.getElementById("co2-chart"), {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{ label: "CO2 (ppm)", data: [] }]
+      }
+    });
+
+    async function updateChart() {
+      try {
+        const response = await fetch("/readings?limit=60");
+        if (!response.ok) {
+          throw new Error("Server sent " + response.status);
+        }
+        const readings = await response.json();
+        const recent = readings.slice(-60);
+
+        chart.data.labels = recent.map(r => new Date(r.recorded_at).toLocaleTimeString());
+        chart.data.datasets[0].data = recent.map(r => r.co2_ppm);
+        chart.update();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    updateChart();
+    setInterval(updateChart, 5000);
+  </script>
   </script>
 </body>
 </html>

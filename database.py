@@ -40,11 +40,13 @@ def save_reading(reading):
     connection.commit()
     connection.close()
 
-def get_all_readings():
+def get_recent_readings(limit):
     connection = get_connection()
-    rows = connection.execute("SELECT * FROM readings ORDER BY id").fetchall()
+    rows = connection.execute(
+        "SELECT * FROM readings ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
     connection.close()
-    return [dict(row) for row in rows]
+    return [dict(row) for row in reversed(rows)]
 
 def get_latest_reading():
     connection = get_connection()

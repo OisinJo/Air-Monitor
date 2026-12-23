@@ -1,6 +1,6 @@
 from datetime import datetime, timezone 
 
-from fastapi import FastAPI, HTTPException  
+from fastapi import FastAPI, HTTPException, Query  
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 import database
@@ -17,8 +17,8 @@ class ReadingIn(BaseModel):
     humidity_pct: float = Field(ge=0, le=100)
 
 @app.get("/readings")
-def list_readings():
-    return database.get_all_readings()
+def list_readings(limit: int = Query(default=60, ge=1, le=1000)):
+    return database.get_recent_readings(limit)
 
 @app.post("/readings", status_code=201)        
 def create_reading(reading: ReadingIn):
